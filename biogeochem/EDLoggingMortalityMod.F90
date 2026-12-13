@@ -259,7 +259,7 @@ contains
       real(r8), parameter :: cap_targ3   = 0.70_r8   !max. harvesting fraction for plants > ref_dbh3
       real(r8), parameter :: cap_targ4   = 0.15_r8
       real(r8), parameter :: targ_precision = 1.0_r8  !error allowed for achieving logging target 
-      integer , parameter :: target_harvest = 1       ! switch for turnning on target harvesting 
+      logical , parameter :: target_harvest = .true.       ! switch for turnning on target harvesting 
       integer, parameter  :: target_option = 2        ! 1: target is based on basal area; 2: target is based on rSDI
       integer, parameter  :: basal_area_log = 1
       integer, parameter  :: rSDI_log = 2
@@ -326,7 +326,7 @@ contains
          ! also calculate delta basal area for achieving target basal area
 
          ! get target logging fraction 
-         if(target_harvest == 1) then
+         if(target_harvest) then
             ! first get max. fraction of trees to be logged 
             if(dbh <= ref_dbh1) then
                cap_frac    = cap_targ1  
@@ -389,7 +389,7 @@ contains
                   ! the logic of the above line is a bit unintuitive but allows turning off the dbhmax comparison entirely.
                   ! since there is an .and. .not. after the first conditional, the dbh:dbhmax comparison needs to be 
                   ! the opposite of what would otherwise be expected..
-                  if(target_harvest == 1) then
+                  if(target_harvest) then
                      lmort_direct = final_frac_logged * logging_direct_frac
                   else
                      lmort_direct = harvest_rate * logging_direct_frac
@@ -406,7 +406,7 @@ contains
             if (dbh >= logging_dbhmax_infra) then
                lmort_infra      = 0.0_r8
             else 
-               if (target_harvest == 1) then
+               if (target_harvest) then
                   lmort_infra      =  final_frac_logged * logging_mechanical_frac 
                else
                   lmort_infra      =  harvest_rate * logging_mechanical_frac
@@ -416,7 +416,7 @@ contains
             ! Collateral damage to smaller plants below the direct logging size threshold
             ! will be applied via "understory_death" via the disturbance algorithm
             if (canopy_layer .eq. 1 ) then
-               if (target_harvest == 1) then
+               if (target_harvest) then
                   lmort_collateral = final_frac_logged * logging_collateral_frac 
                else
                   lmort_collateral = harvest_rate * logging_collateral_frac
@@ -441,7 +441,7 @@ contains
          else  ! non-woody plants still killed by infrastructure
             lmort_direct    = 0.0_r8
             lmort_collateral = 0.0_r8
-            if (target_harvest == 1) then
+            if (target_harvest) then
                lmort_infra      =   final_frac_logged * logging_mechanical_frac 
             else
                lmort_infra      =   harvest_rate * logging_mechanical_frac
@@ -454,7 +454,7 @@ contains
             
             l_degrad = harvest_rate - (lmort_direct + lmort_infra + lmort_collateral) ! fraction passed to 'degraded' forest.
             ! for target logging based on rSDI, if current logging is paused, set l_degrad to zero
-            if (target_harvest == 1 .and. target_option == rSDI_log .and. &
+            if (target_harvest .and. target_option == rSDI_log .and. &
              logging_pause) then
                
                l_degrad = 0._r8

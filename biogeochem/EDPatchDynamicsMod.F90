@@ -228,7 +228,7 @@ contains
 
     !real(r8), parameter :: min_ba_targ = 0.0028_r8   ! min. target basal area in m2/m2 after logging 
     real(r8), parameter :: max_ba_targ = 0.004_r8   ! max. target basal area after logging
-    integer , parameter :: target_harvest = 1  
+    logical , parameter :: target_harvest = .true.  
     integer, parameter  :: target_option = 2
 
     !----------------------------------------------------------------------------------------------
@@ -253,7 +253,7 @@ contains
       ! difference between current patch and target relative SDI
       currentPatch%delta_rSDI = currentPatch%rSDI - max_rsdi_targ
       ! refresh logging pause tag before proceed to logging
-      if (target_harvest==1 .and. target_option==2) then
+      if (target_harvest .and. target_option==2) then
             call currentPatch%RefreshLoggingPause()
       end if
 
@@ -284,6 +284,7 @@ contains
           currentCohort%smort = smort
           currentCohort%asmort = asmort
           currentCohort%dgmort = dgmort
+          
 
           call LoggingMortality_frac(currentCohort%pft, currentCohort%dbh, currentPatch%area, &
                 currentPatch%rSDI, currentCohort%n, currentPatch%delta_BA, & 
@@ -306,7 +307,7 @@ contains
 
           ! update logging pause: true if delta_rSDI is less than target precision
           ! false if rSDI is above trigger 
-          if (target_harvest==1 .and. target_option==2) then
+          if (target_harvest .and. target_option==2) then
             call currentPatch%RefreshLoggingPause()
           end if
 

@@ -8,6 +8,7 @@ module FatesPatchMod
   use FatesConstantsMod,   only : itrue
   use FatesConstantsMod,   only : pi_const
   use FatesConstantsMod,   only : nocomp_bareground
+  use EDTypesMod       ,   only : AREA_INV
   use FatesGlobals,        only : fates_log
   use FatesGlobals,        only : endrun => fates_endrun
   use FatesUtilsMod,       only : check_hlm_list
@@ -700,22 +701,30 @@ module FatesPatchMod
       !
       ! DESCRIPTION:
       ! Update patch level flag for whether logging should be
-      ! paused given current patch level rSDI
+      ! paused given current patch level rSDI and patch area
       !
       use EDParamsMod        , only: rsdi_trigger
       ! Arguments:
       class(fates_patch_type), intent(inout) :: this  !patch object
 
       ! Locals:
+      real(r8) :: patch_area_frac
       real(r8), parameter    :: targ_precision = 1.0_r8
+      real(r8), parameter    :: min_patch_frac = 0.005_r8
 
-      if(this%logging_pause) then
-       this%logging_pause = (this%rSDI < rsdi_trigger)
-      endif
+      patch_area_frac = this%area * AREA_INV
 
-      if(.not.this%logging_pause) then
-       this%logging_pause = (this%delta_rSDI <= targ_precision)
-      endif
+      if(patch_area_frac >= min_patch_frac) then
+        if(this%logging_pause) then
+          this%logging_pause = (this%rSDI < rsdi_trigger)
+        endif
+
+        if(.not.this%logging_pause) then
+          this%logging_pause = (this%delta_rSDI <= targ_precision)
+        endif
+      else
+        this%logging_pause = .true.
+      end if
       
     end subroutine RefreshLoggingPause
 
