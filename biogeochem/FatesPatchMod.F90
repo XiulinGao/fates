@@ -8,7 +8,6 @@ module FatesPatchMod
   use FatesConstantsMod,   only : itrue
   use FatesConstantsMod,   only : pi_const
   use FatesConstantsMod,   only : nocomp_bareground
-  use EDTypesMod       ,   only : AREA_INV
   use FatesGlobals,        only : fates_log
   use FatesGlobals,        only : endrun => fates_endrun
   use FatesUtilsMod,       only : check_hlm_list
@@ -712,7 +711,7 @@ module FatesPatchMod
       real(r8), parameter    :: targ_precision = 1.0_r8
       real(r8), parameter    :: min_patch_frac = 0.005_r8
 
-      patch_area_frac = this%area * AREA_INV
+      patch_area_frac = this%area * 1.0e-4_r8
 
       if(patch_area_frac >= min_patch_frac) then
         if(this%logging_pause) then
