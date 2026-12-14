@@ -255,7 +255,7 @@ contains
  ! ============================================================================
 
  subroutine Mortality_Derivative( currentSite, currentCohort, bc_in, btran_ft, &
-      mean_temp, anthro_disturbance_label, age_since_anthro_disturbance, rSDI, &
+      mean_temp, anthro_disturbance_label, age_since_anthro_disturbance, &
       delta_BA, delta_rSDI, logging_pause, area, frac_site_primary, &
       harvestable_forest_c, harvest_tag)
 
