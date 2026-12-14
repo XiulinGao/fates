@@ -299,7 +299,7 @@ contains
 
           call LoggingMortality_frac(currentCohort%pft, currentCohort%dbh, currentPatch%area, &
                 currentCohort%n, currentPatch%delta_BA, & 
-                currentPatch%delta_rSDI, site_in%logging_pause, &
+                delta_rSDI, site_in%logging_pause, &
                 currentCohort%canopy_layer, &
                 lmort_direct,lmort_collateral,lmort_infra,l_degrad, &
                 bc_in%hlm_harvest_rates, &
