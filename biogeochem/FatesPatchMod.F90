@@ -245,7 +245,6 @@ module FatesPatchMod
       procedure :: InitLitter
       procedure :: Create
       procedure :: UpdateTreeBasalAreaStandDensity
-      procedure :: RefreshLoggingPause
       procedure :: FreeMemory
       procedure :: Dump
       procedure :: CheckVars
