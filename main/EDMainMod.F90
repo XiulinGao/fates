@@ -42,6 +42,8 @@ module EDMainMod
   use EDPatchDynamicsMod       , only : fuse_patches
   use EDPatchDynamicsMod       , only : spawn_patches
   use EDPatchDynamicsMod       , only : terminate_patches
+  use EDPatchDynamicsMod       , only : RefreshLoggingPause
+  use EDPatchDynamicsMod       , only : CalculateWeightedLoggingTarget
   use EDPhysiologyMod          , only : phenology
   use EDPhysiologyMod          , only : satellite_phenology
   use EDPhysiologyMod          , only : recruitment
