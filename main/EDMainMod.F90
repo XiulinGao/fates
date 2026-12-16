@@ -381,6 +381,7 @@ contains
     real(r8) :: frac_site_primary
     real(r8) :: site_rsdi
     real(r8) :: stand_rsdi_excess
+    real(r8) :: log_frac
 
 
     real(r8) :: harvestable_forest_c(hlm_num_lu_harvest_cats)
@@ -430,7 +431,7 @@ contains
 
     ! update delta_rSDI
     call get_site_rsdi(currentSite, site_rsdi)
-    call CalculateWeightedLoggingTarget(currentSite, stand_rsdi_excess)
+    call CalculateWeightedLoggingTarget(currentSite, stand_rsdi_excess, log_frac)
 
 
     ! Set a pointer to this sites carbon12 mass balance

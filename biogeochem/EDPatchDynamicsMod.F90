@@ -223,6 +223,7 @@ contains
     integer  :: h_index
     real(r8) :: frac_site_primary
     real(r8) :: site_rsdi
+    real(r8) :: log_frac
     real(r8) :: delta_rSDI
     real(r8) :: stand_rsdi_excess
     real(r8) :: harvest_rate 
@@ -250,9 +251,9 @@ contains
 
     ! get site level rSDI and patch-area weighted excess rSDI in reference to target rSDI that 
     call get_site_rsdi(site_in, site_rsdi)
-    call CalculateWeightedLoggingTarget(site_in, stand_rsdi_excess)
+    call CalculateWeightedLoggingTarget(site_in, stand_rsdi_excess, log_frac)
    ! refresh logging pause tag before proceed to logging
-    call RefreshLoggingPause(site_in, site_rsdi)
+    call RefreshLoggingPause(site_in, site_rsdi, log_frac)
 
     currentPatch => site_in%oldest_patch
     do while (associated(currentPatch)) 
@@ -3328,7 +3329,7 @@ contains
 
  !===========================================================================
 
- subroutine RefreshLoggingPause(site_in, site_rsdi)
+ subroutine RefreshLoggingPause(site_in, site_rsdi, log_frac)
    !
    ! DESCRIPTION:
    ! Update site level flag for whether logging should be
@@ -3340,15 +3341,17 @@ contains
    ! Arguments:
    type(ed_site_type)  , intent(inout), target :: site_in  
    real(r8)            , intent(in) :: site_rsdi !site level rsdi
+   real(r8)            , intent(in) :: log_frac  ! total site fraction that is above the threshold rSDI
 
    ! Locals:
    real(r8)               :: delta_stand_rsdi
    real(r8), parameter    :: targ_precision = 1.0_r8
+   real(r8), parameter    :: min_log_frac = 0.005_r8 ! min. land fraction above which thinning can be applied
 
    delta_stand_rsdi = site_rsdi - max_rsdi_targ
 
    if(site_in%logging_pause) then
-      if(site_rsdi >= rsdi_trigger) then
+      if(site_rsdi >= rsdi_trigger .and. log_frac >= min_log_frac ) then
          site_in%logging_pause = .false.
       endif
    else
@@ -3360,7 +3363,7 @@ contains
  end subroutine RefreshLoggingPause
 
  !===========================================================================
- subroutine CalculateWeightedLoggingTarget(site_in, stand_rsdi_excess)
+ subroutine CalculateWeightedLoggingTarget(site_in, stand_rsdi_excess, log_frac)
    !
    ! DESCRIPTION
    ! calculate logging target and proportionally allocate
@@ -3372,16 +3375,22 @@ contains
    ! ARGUMENTS:
    type(ed_site_type)          , target      , intent(in)  :: site_in
    real(r8)                                  , intent(out) :: stand_rsdi_excess
+   real(r8)                                  , intent(out) :: log_frac
    ! LOCALS:
    type (fates_patch_type), pointer  :: currentPatch
    real(r8)                          :: delta_patch_rsdi
 
    stand_rsdi_excess = 0.0_r8
+   log_frac = 0.0_r8
 
    currentPatch => site_in%oldest_patch
    do while (associated(currentPatch))
       if(currentPatch%nocomp_pft_label /= nocomp_bareground) then
          delta_patch_rsdi = max(0.0_r8, currentPatch%rSDI - max_rsdi_targ)
+
+         if(delta_patch_rsdi > 0.0_r8) then
+            log_frac = log_frac + currentPatch%area * AREA_INV
+         end if
          stand_rsdi_excess = stand_rsdi_excess + delta_patch_rsdi * &
          currentPatch%area * AREA_INV
       end if
