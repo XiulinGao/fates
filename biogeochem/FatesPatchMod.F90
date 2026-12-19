@@ -672,10 +672,10 @@ module FatesPatchMod
             ((currentCohort%dbh / 100.0_r8)**2.0_r8) * currentCohort%n / &
             this%area
             
-          !  if(currentCohort%dbh >= 10.0_r8) then
+            if(currentCohort%dbh > 5.0_r8) then
              stand_density_index = stand_density_index + currentCohort%n / &
              (this%area / m2_per_ha) * (currentCohort%dbh / 25.4_r8)**1.6_r8
-          !  end if
+            end if
           end if
           currentCohort => currentCohort%shorter
         end do
